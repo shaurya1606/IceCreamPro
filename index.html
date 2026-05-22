@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ice Cream Pro - Meltdown Challenge</title>
+    <style>
+:root {
+  --bg-a: #ffe5b5;
+  --bg-b: #ffb5d1;
+  --bg-c: #ffd36d;
+  --accent: #ff4d8d;
+  --accent-strong: #ff2174;
+  --accent-soft: #ffd1e3;
+  --text: #1f1a2b;
+  --glass: rgba(255, 255, 255, 0.8);
+  --glass-dark: rgba(16, 10, 24, 0.55);
+  --shadow: 0 18px 45px rgba(17, 10, 26, 0.25);
+  --stage-bg: radial-gradient(circle at top, #fff6e9, #ffe2b2 55%, #ffc9a6 100%);
+  --scoop: #ffd6e7;
+  --scoop-shadow: #ff7eb6;
+  --scoop-highlight: #ffffff;
+  --cone: #d7a25c;
+  --melt: #ffb5cf;
+  --meter: #ff4d8d;
+  --fake: #3d2848;
+  --good: #4dd98f;
+  --bad: #ff4d4d;
+  --heat: 0.2;
+  --sun-x: 20%;
+  --sun-y: 10%;
+  --shake: 0deg;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  background: linear-gradient(160deg, var(--bg-a), var(--bg-b), var(--bg-c));
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: clamp(8px, 2vh, 16px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+body.reduced-motion * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+body.colorblind {
+  --accent: #3f8efc;
+  --accent-strong: #1f6ef3;
+  --meter: #ffd166;
+  --good: #7cdcff;
+  --bad: #ff7a7a;
+  --fake: #2f2f4f;
+}
+
+body.theme-vanilla {
+  --bg-a: #ffe5b5;
+  --bg-b: #ffd1e8;
+  --bg-c: #ffe4a3;
+  --scoop: #fff1d6;
+  --scoop-shadow: #f7c58a;
+  --accent: #ff8f3a;
+  --accent-strong: #ff6f00;
+  --melt: #ffe0b5;
+  --stage-bg: radial-gradient(circle at top, #fff9ef, #ffe9c8 55%, #ffd9a2 100%);
+}
+
+body.theme-strawberry {
+  --bg-a: #ffd1e8;
+  --bg-b: #ff9ec7;
+  --bg-c: #ffc2e0;
+  --scoop: #ffd6e7;
+  --scoop-shadow: #ff78b6;
+  --accent: #ff4d8d;
+  --accent-strong: #ff2174;
+  --melt: #ffb5cf;
+  --stage-bg: radial-gradient(circle at top, #fff0f6, #ffd0e6 55%, #ffb3d5 100%);
+}
+
+body.theme-chocolate {
+  --bg-a: #ffe4c2;
+  --bg-b: #d7a77b;
+  --bg-c: #c69063;
+  --scoop: #f3c7a4;
+  --scoop-shadow: #a96d46;
+  --accent: #7a3d1b;
+  --accent-strong: #5c2912;
+  --melt: #d8a280;
+  --stage-bg: radial-gradient(circle at top, #fff2e5, #e3b28a 55%, #c6895f 100%);
+}
+
+body.theme-mint {
+  --bg-a: #d7fff2;
+  --bg-b: #8ff0d6;
+  --bg-c: #7fdcc0;
+  --scoop: #c8fff1;
+  --scoop-shadow: #58c7b4;
+  --accent: #2abf9e;
+  --accent-strong: #1a8f76;
+  --melt: #a9f5e3;
+  --stage-bg: radial-gradient(circle at top, #ecfffb, #b6f7e4 55%, #86e0c9 100%);
+}
+
+.app {
+  width: min(1100px, 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vh, 12px);
+}
+
+.top-ui {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-family: "Impact", "Trebuchet MS", sans-serif;
+  font-size: clamp(1.3rem, 3.6vw, 2.2rem);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.1);
+}
+
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  background: var(--glass);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(10, 10, 15, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(10, 10, 15, 0.2);
+}
+
+.hud {
+  display: grid;
+  gap: clamp(6px, 1vh, 10px);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.hud-card {
+  background: var(--glass);
+  border-radius: 16px;
+  padding: clamp(6px, 1.4vh, 10px) clamp(8px, 2vw, 12px);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hud-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.hud-value {
+  font-size: clamp(0.95rem, 2.4vw, 1.2rem);
+  font-weight: 800;
+}
+
+.hud-meter {
+  grid-column: span 2;
+  background: var(--glass);
+  border-radius: 16px;
+  padding: clamp(8px, 1.6vh, 12px);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meter-track {
+  height: 14px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--meter), #ffb94a);
+  transition: width 0.2s ease;
+}
+
+.stage {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  flex: 1;
+  min-height: clamp(520px, 70vh, 720px);
+  background: var(--stage-bg);
+  box-shadow: var(--shadow);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  touch-action: manipulation;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.sun {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  background: radial-gradient(circle, #fff6bf, #ffb84d 65%, rgba(255, 184, 77, 0.1));
+  border-radius: 50%;
+  top: var(--sun-y);
+  left: var(--sun-x);
+  transform: translate(-50%, -50%);
+  filter: blur(1px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.clouds {
+  position: absolute;
+  width: 140%;
+  height: 40%;
+  top: 10%;
+  left: -20%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200'%3E%3Cpath d='M50 120c20-40 80-50 120-20 30-40 90-40 120 0 50-10 90 10 110 40 80-20 130 20 130 60H50c-30 0-50-20-50-40s20-40 50-40z' fill='%23ffffff' fill-opacity='0.6'/%3E%3C/svg%3E")
+    repeat-x;
+  opacity: 0.6;
+  animation: drift 20s linear infinite;
+  pointer-events: none;
+}
+
+.heat-haze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at bottom, rgba(255, 120, 120, var(--heat)), transparent 55%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition: opacity 0.3s ease;
+}
+
+.ice-cream {
+  position: absolute;
+  top: clamp(38px, 6vh, 70px);
+  left: 50%;
+  transform: translateX(-50%) rotate(var(--shake));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s ease;
+}
+
+.ice-cream.critical {
+  animation: wobble 0.35s ease-in-out infinite;
+}
+
+.scoop {
+  width: clamp(120px, 20vw, 170px);
+  height: clamp(120px, 20vw, 170px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, var(--scoop-highlight), var(--scoop) 55%, var(--scoop-shadow));
+  box-shadow: inset 0 -12px 20px rgba(255, 255, 255, 0.5), 0 18px 25px rgba(0, 0, 0, 0.15);
+  position: relative;
+  overflow: hidden;
+  transform: scale(var(--scoop-scale, 1));
+  transition: transform 0.3s ease;
+}
+
+.scoop-gloss {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  top: 12%;
+  left: 16%;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.drip {
+  position: absolute;
+  width: 34px;
+  height: 60px;
+  background: linear-gradient(180deg, var(--scoop), var(--melt));
+  border-radius: 0 0 18px 18px;
+  bottom: -30px;
+  opacity: 0.8;
+  transform-origin: top center;
+}
+
+.drip-a {
+  left: 20px;
+  transform: scaleY(var(--drip-a, 0));
+}
+
+.drip-b {
+  right: 25px;
+  transform: scaleY(var(--drip-b, 0));
+}
+
+.drip-c {
+  left: 70px;
+  transform: scaleY(var(--drip-c, 0));
+}
+
+.cosmetic {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sprinkles {
+  position: absolute;
+  inset: 12px;
+  background-image:
+    radial-gradient(circle at 20% 30%, #ff7ab3 0 3px, transparent 3px),
+    radial-gradient(circle at 70% 40%, #7af5ff 0 3px, transparent 3px),
+    radial-gradient(circle at 40% 70%, #ffd56a 0 3px, transparent 3px),
+    radial-gradient(circle at 75% 75%, #b08cff 0 3px, transparent 3px);
+  opacity: 0.9;
+}
+
+.star {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  color: #ffcc33;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.crown {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.5rem;
+  color: #ffbf00;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.cone {
+  width: 0;
+  height: 0;
+  border-left: clamp(55px, 9vw, 80px) solid transparent;
+  border-right: clamp(55px, 9vw, 80px) solid transparent;
+  border-top: clamp(120px, 18vw, 170px) solid var(--cone);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.2));
+  margin-top: -20px;
+}
+
+.puddle {
+  width: 220px;
+  height: 30px;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--melt), transparent 65%);
+  opacity: 0.6;
+  margin-top: -15px;
+  transform: scaleX(var(--puddle, 0.2));
+  transition: transform 0.3s ease;
+}
+
+.challenge-area {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  height: clamp(180px, 28vh, 260px);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.challenge-area.challenge-enter {
+  animation: challengeEnter 0.22s ease;
+}
+
+.challenge-hint {
+  font-size: clamp(0.95rem, 2.6vw, 1.2rem);
+  font-weight: 800;
+  text-align: center;
+  color: var(--accent-strong);
+  text-shadow: 0 2px 8px rgba(255, 255, 255, 0.6);
+}
+
+.combo-pulse {
+  animation: comboPulse 0.35s ease;
+}
+
+.target {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.stage.flash-success::after,
+.stage.flash-fail::after,
+.stage.flash-power::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: stageFlash 0.25s ease;
+}
+
+.stage.flash-success::after {
+  background: radial-gradient(circle at center, rgba(92, 225, 92, 0.18), transparent 60%);
+}
+
+.stage.flash-fail::after {
+  background: radial-gradient(circle at center, rgba(255, 77, 77, 0.2), transparent 60%);
+}
+
+.stage.flash-power::after {
+  background: radial-gradient(circle at center, rgba(255, 215, 77, 0.22), transparent 60%);
+}
+
+.target.good {
+  background: var(--good);
+}
+
+.target.bad {
+  background: var(--bad);
+}
+
+.target.fake {
+  background: var(--fake);
+}
+
+.target:hover {
+  transform: scale(1.08);
+}
+
+.key-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  padding: clamp(12px, 2.4vh, 18px) clamp(18px, 3vw, 26px);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 900;
+  color: var(--accent-strong);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.18);
+}
+
+.drag-item {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #6ef5ff, #53b9ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #003759;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.25);
+  touch-action: none;
+}
+
+.drop-zone {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 20px;
+  border: 3px dashed var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: var(--accent-strong);
+  right: 20px;
+  bottom: 20px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.rapid-meter {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 8px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: var(--accent-strong);
+  position: relative;
+}
+
+.rapid-progress {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 8px solid var(--good);
+  transform: rotate(-90deg);
+  clip-path: inset(0 0 0 0);
+}
+
+.powerup-layer,
+.particle-layer,
+.popup-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.powerup {
+  position: absolute;
+  min-width: 90px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid var(--accent);
+  font-weight: 800;
+  color: var(--accent-strong);
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: float 2.2s ease-in-out infinite;
+}
+
+.popup {
+  position: absolute;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  border-radius: 999px;
+  font-weight: 800;
+  animation: popup 1s ease forwards;
+}
+
+.popup.bad {
+  background: rgba(255, 77, 77, 0.85);
+}
+
+.popup.good {
+  background: rgba(40, 140, 90, 0.85);
+}
+
+.particle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.9;
+  animation: particle 0.8s ease forwards;
+}
+
+.warning {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bad);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  box-shadow: 0 12px 24px rgba(255, 77, 77, 0.4);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.shake-soft {
+  animation: shakeSoft 0.25s ease;
+}
+
+.shake-hard {
+  animation: shakeHard 0.35s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Impact", "Trebuchet MS", sans-serif;
+  font-size: 5rem;
+  color: var(--accent-strong);
+  background: rgba(255, 255, 255, 0.55);
+  text-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 6, 16, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 5;
+}
+
+.menu {
+  background: linear-gradient(135deg, rgba(15, 10, 26, 0.85), rgba(15, 10, 26, 0.7));
+}
+
+.panel {
+  width: min(480px, 100%);
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 28px;
+  padding: clamp(18px, 2.5vh, 26px);
+  text-align: center;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.flavor-badge {
+  align-self: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  font-weight: 800;
+}
+
+.best-highlight {
+  color: var(--accent-strong);
+}
+
+.cta.pulse {
+  animation: ctaPulse 1.4s ease-in-out infinite;
+}
+
+.panel-title {
+  font-family: "Impact", "Trebuchet MS", sans-serif;
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  text-transform: uppercase;
+}
+
+.panel-subtitle {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.flavor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.flavor-card {
+  border: none;
+  border-radius: 18px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.flavor-card[aria-checked="true"] {
+  outline: 3px solid var(--accent);
+  transform: translateY(-4px);
+}
+
+.flavor-name {
+  font-weight: 900;
+  font-size: 1.1rem;
+}
+
+.flavor-desc {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.menu-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.menu-footer {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.cta,
+.ghost {
+  padding: clamp(10px, 1.6vh, 12px) clamp(18px, 4vw, 26px);
+  border-radius: 999px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+}
+
+.ghost {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--accent-strong);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.cta:hover,
+.ghost:hover {
+  transform: translateY(-2px);
+}
+
+.tutorial-list {
+  text-align: left;
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+}
+
+.results {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.rank {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--accent-strong);
+}
+
+@keyframes wobble {
+  0% {
+    transform: translateX(-50%) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(2deg);
+  }
+  100% {
+    transform: translateX(-50%) rotate(-2deg);
+  }
+}
+
+@keyframes shakeSoft {
+  0% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+}
+
+@keyframes shakeHard {
+  0% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-50%) rotate(6deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(-6deg);
+  }
+  75% {
+    transform: translateX(-50%) rotate(4deg);
+  }
+  100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-40%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes popup {
+  0% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+
+@keyframes challengeEnter {
+  0% {
+    transform: scale(0.98);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  60% {
+    transform: scale(1.02);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes comboPulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes stageFlash {
+  0% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ctaPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes particle {
+  0% {
+    transform: scale(1) translate(0, 0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(0.2) translate(0, -40px);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+
+@media (max-width: 900px) {
+  .top-ui {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .top-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .stage {
+    min-height: clamp(500px, 68vh, 680px);
+  }
+
+  .challenge-area {
+    height: clamp(170px, 28vh, 230px);
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .hud {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  .hud-meter {
+    grid-column: span 2;
+  }
+
+  .stage {
+    min-height: clamp(480px, 68vh, 640px);
+  }
+
+  .hud {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+
+  .scoop {
+    width: clamp(110px, 24vw, 150px);
+    height: clamp(110px, 24vw, 150px);
+  }
+}
+    </style>
+  </head>
+  <body class="theme-vanilla" data-flavor="vanilla">
+    <div id="app" class="app">
+      <header class="top-ui">
+        <div class="logo" aria-label="Ice Cream Pro">Ice Cream Pro</div>
+        <div class="top-actions">
+          <button id="audio-toggle" class="chip" aria-pressed="true">Audio: On</button>
+          <button id="motion-toggle" class="chip" aria-pressed="false">Motion: On</button>
+          <button id="colorblind-toggle" class="chip" aria-pressed="false">Colorblind: Off</button>
+          <button id="help-toggle" class="chip">Tutorial</button>
+          <button id="pause-btn" class="chip" aria-pressed="false">Pause</button>
+        </div>
+      </header>
+
+      <section id="hud" class="hud" aria-live="polite">
+        <div class="hud-card">
+          <div class="hud-label">Score</div>
+          <div id="hud-score" class="hud-value">0</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Combo</div>
+          <div id="hud-combo" class="hud-value">x1</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Accuracy</div>
+          <div id="hud-accuracy" class="hud-value">100%</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Survival</div>
+          <div id="hud-time" class="hud-value">0.0s</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Best</div>
+          <div id="hud-best" class="hud-value">0</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Heat</div>
+          <div id="hud-heat" class="hud-value">0%</div>
+        </div>
+        <div class="hud-meter">
+          <div class="hud-label">Melt Meter</div>
+          <div class="meter-track">
+            <div id="hud-melt" class="meter-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <main id="stage" class="stage" aria-live="assertive">
+        <div class="sky"></div>
+        <div class="sun" aria-hidden="true"></div>
+        <div class="clouds" aria-hidden="true"></div>
+        <div class="heat-haze" aria-hidden="true"></div>
+
+        <div id="ice-cream" class="ice-cream" aria-label="Ice cream status">
+          <div class="scoop">
+            <div class="scoop-gloss"></div>
+            <div class="drip drip-a"></div>
+            <div class="drip drip-b"></div>
+            <div class="drip drip-c"></div>
+            <div id="cosmetic" class="cosmetic"></div>
+          </div>
+          <div class="cone"></div>
+          <div class="puddle"></div>
+        </div>
+
+        <div id="challenge-area" class="challenge-area" aria-label="Challenge zone"></div>
+        <div id="powerup-layer" class="powerup-layer" aria-hidden="true"></div>
+        <div id="particle-layer" class="particle-layer" aria-hidden="true"></div>
+        <div id="popup-layer" class="popup-layer" aria-hidden="true"></div>
+
+        <div id="warning" class="warning hidden" role="alert">Melting Critical!</div>
+        <div id="countdown" class="countdown hidden" aria-hidden="true"></div>
+
+        <div id="menu" class="overlay menu">
+          <div class="panel">
+            <div class="panel-title">Meltdown Challenge</div>
+            <p class="panel-subtitle">Beat the mini-games. Save the scoop. Survive the heat.</p>
+            <div class="flavor-grid" role="radiogroup" aria-label="Select flavor">
+              <button class="flavor-card" data-flavor="vanilla" role="radio" aria-checked="true">
+                <div class="flavor-name">Vanilla</div>
+                <div class="flavor-desc">Easy - chill and creamy</div>
+              </button>
+              <button class="flavor-card" data-flavor="strawberry" role="radio" aria-checked="false">
+                <div class="flavor-name">Strawberry</div>
+                <div class="flavor-desc">Medium - quick reflexes</div>
+              </button>
+              <button class="flavor-card" data-flavor="chocolate" role="radio" aria-checked="false">
+                <div class="flavor-name">Chocolate</div>
+                <div class="flavor-desc">Hard - hot streak only</div>
+              </button>
+              <button class="flavor-card" data-flavor="mint" role="radio" aria-checked="false">
+                <div class="flavor-name">Mint Madness</div>
+                <div class="flavor-desc">Insane - chaos mode</div>
+              </button>
+            </div>
+            <div class="menu-actions">
+              <button id="start-btn" class="cta">Start</button>
+              <button id="tutorial-btn" class="ghost">How To Play</button>
+            </div>
+            <div class="menu-footer">
+              Best Combo: <span id="menu-best-combo">0</span> | Games Played:
+              <span id="menu-games">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="tutorial" class="overlay hidden" role="dialog" aria-modal="true">
+          <div class="panel">
+            <div class="panel-title">Quick Tutorial</div>
+            <ul class="tutorial-list">
+              <li>Complete mini-challenges to slow melting and build combo.</li>
+              <li>Failures speed up melting. Use powerups to survive longer.</li>
+              <li>Drag toppings, mash targets, and dodge decoys fast.</li>
+              <li>Higher flavors add decoys and faster timers.</li>
+            </ul>
+            <button id="tutorial-close" class="cta">Got It</button>
+          </div>
+        </div>
+
+        <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+          <div class="panel">
+            <div class="panel-title">Paused</div>
+            <p class="panel-subtitle">Take a breath. The scoop is waiting.</p>
+            <button id="resume-btn" class="cta">Resume</button>
+          </div>
+        </div>
+
+        <div id="game-over" class="overlay hidden" role="dialog" aria-modal="true">
+          <div class="panel">
+            <div class="panel-title">Meltdown Complete</div>
+            <div class="flavor-badge" id="final-badge">Vanilla</div>
+            <div class="results">
+              <div>Score: <span id="final-score">0</span></div>
+              <div>Best Score: <span id="final-best" class="best-highlight">0</span></div>
+              <div>Accuracy: <span id="final-accuracy">0%</span></div>
+              <div>Survival: <span id="final-time">0.0s</span></div>
+              <div>Best Combo: <span id="final-combo">0</span></div>
+              <div>Flavor: <span id="final-flavor">Vanilla</span></div>
+              <div class="rank" id="final-rank">Rookie Scoop</div>
+            </div>
+            <button id="restart-btn" class="cta pulse">Play Again</button>
+            <button id="menu-btn" class="ghost">Back To Menu</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+const FLAVORS = {
+  vanilla: {
+    label: "Vanilla",
+    meltRate: 0.018,
+    challengeWindow: 2.8,
+    scoreMult: 1,
+    fakeChance: 0.05,
+    theme: "theme-vanilla",
+  },
+  strawberry: {
+    label: "Strawberry",
+    meltRate: 0.026,
+    challengeWindow: 2.2,
+    scoreMult: 1.2,
+    fakeChance: 0.12,
+    theme: "theme-strawberry",
+  },
+  chocolate: {
+    label: "Chocolate",
+    meltRate: 0.034,
+    challengeWindow: 1.9,
+    scoreMult: 1.4,
+    fakeChance: 0.2,
+    theme: "theme-chocolate",
+  },
+  mint: {
+    label: "Mint Madness",
+    meltRate: 0.045,
+    challengeWindow: 1.5,
+    scoreMult: 1.8,
+    fakeChance: 0.3,
+    theme: "theme-mint",
+  },
+};
+
+const COSMETICS = [
+  { id: "none", label: "Classic", unlockScore: 0 },
+  { id: "sprinkles", label: "Sprinkles", unlockScore: 300 },
+  { id: "star", label: "Star Topper", unlockScore: 650 },
+  { id: "crown", label: "Scoop Crown", unlockScore: 1000 },
+];
+
+const STORAGE_KEY = "iceCreamProStats";
+
+const CHALLENGE_WEIGHTS = [
+  { type: "click", weight: 3, unlockAt: 0 },
+  { type: "key", weight: 3, unlockAt: 0 },
+  { type: "drag", weight: 2, unlockAt: 0 },
+  { type: "rapid", weight: 2, unlockAt: 0 },
+  { type: "dodge", weight: 2, unlockAt: 12 },
+  { type: "multi", weight: 2, unlockAt: 6 },
+];
+
+const DEBUG = false;
+let ui;
+let audio;
+let game;
+
+function debugLog(message, payload) {
+  if (!DEBUG) return;
+  if (payload !== undefined) {
+    console.log(`[IceCreamPro] ${message}`, payload);
+  } else {
+    console.log(`[IceCreamPro] ${message}`);
+  }
+}
+
+function Game(uiManager, audioManager) {
+  this.ui = uiManager;
+  this.audio = audioManager;
+  this.state = "MENU";
+  this.melt = 1;
+  this.elapsed = 0;
+  this.score = 0;
+  this.combo = 0;
+  this.bestCombo = 0;
+  this.accuracy = { hits: 0, attempts: 0 };
+  this.difficulty = 1;
+  this.challengeDuration = 2.5;
+  this.lastTimestamp = 0;
+  this.freezeTimer = 0;
+  this.sugarTimer = 0;
+  this.shieldCharges = 0;
+  this.scoreMultiplier = 1;
+  this.goldenTimer = 0;
+  this.totalGames = 0;
+  this.bestScore = 0;
+  this.flavorKey = "vanilla";
+  this.unlockedCosmetic = COSMETICS[0].id;
+  this.challengeManager = new ChallengeManager(this, this.ui);
+  this.powerupManager = new PowerupManager(this, this.ui);
+  this.loop = this.loop.bind(this);
+  this.transitionDelay = 0.18;
+
+  this.loadStats();
+  this.ui.init(this);
+  this.applyFlavor(this.flavorKey);
+}
+
+Game.prototype.applyFlavor = function (flavorKey) {
+  this.flavorKey = flavorKey;
+  const flavor = FLAVORS[this.flavorKey];
+  document.body.dataset.flavor = this.flavorKey;
+  document.body.classList.remove(
+    "theme-vanilla",
+    "theme-strawberry",
+    "theme-chocolate",
+    "theme-mint"
+  );
+  document.body.classList.add(flavor.theme);
+  this.ui.setFlavorLabel(flavor.label);
+  this.ui.updateMenuSelection(flavorKey);
+  this.saveStats();
+};
+
+Game.prototype.start = function () {
+  if (this.state === "PLAYING" || this.state === "COUNTDOWN") return;
+  debugLog("Start pressed");
+  this.reset();
+  this.state = "COUNTDOWN";
+  document.getElementById("pause-btn").setAttribute("aria-pressed", "false");
+  this.ui.showMenu(false);
+  this.ui.showGameOver(false);
+  this.ui.showTutorial(false);
+  this.ui.showPause(false);
+  this.ui.runCountdown(() => {
+    this.state = "PLAYING";
+    debugLog("State -> PLAYING");
+    this.lastTimestamp = 0;
+    this.audio.resume();
+    requestAnimationFrame(this.loop);
+  });
+};
+
+Game.prototype.reset = function () {
+  this.melt = 1;
+  this.elapsed = 0;
+  this.score = 0;
+  this.combo = 0;
+  this.bestCombo = this.bestCombo || 0;
+  this.accuracy = { hits: 0, attempts: 0 };
+  this.difficulty = 1;
+  this.challengeDuration = FLAVORS[this.flavorKey].challengeWindow;
+  this.freezeTimer = 0;
+  this.sugarTimer = 0;
+  this.shieldCharges = 0;
+  this.scoreMultiplier = 1;
+  this.goldenTimer = 0;
+  this.lastTimestamp = 0;
+  this.challengeManager.cooldown = 0;
+  this.ui.resetVisuals();
+  this.challengeManager.reset();
+  this.powerupManager.reset();
+  this.ui.updateHUD(this);
+};
+
+Game.prototype.pause = function () {
+  if (this.state !== "PLAYING") return;
+  this.state = "PAUSED";
+  debugLog("State -> PAUSED");
+  this.ui.showPause(true);
+  document.getElementById("pause-btn").setAttribute("aria-pressed", "true");
+};
+
+Game.prototype.resume = function () {
+  if (this.state !== "PAUSED") return;
+  this.state = "PLAYING";
+  debugLog("State -> PLAYING");
+  this.lastTimestamp = 0;
+  this.ui.showPause(false);
+  document.getElementById("pause-btn").setAttribute("aria-pressed", "false");
+  requestAnimationFrame(this.loop);
+};
+
+Game.prototype.end = function () {
+  if (this.state === "GAME_OVER") return;
+  this.state = "GAME_OVER";
+  debugLog("State -> GAME_OVER");
+  document.getElementById("pause-btn").setAttribute("aria-pressed", "false");
+  this.freezeTimer = 0;
+  this.sugarTimer = 0;
+  this.goldenTimer = 0;
+  this.scoreMultiplier = 1;
+  this.totalGames += 1;
+  this.bestCombo = Math.max(this.bestCombo, this.combo);
+  this.bestScore = Math.max(this.bestScore, this.score);
+  this.unlockCosmetics();
+  this.saveStats();
+  this.challengeManager.reset();
+  this.powerupManager.reset();
+  this.ui.showGameOver(true, this.buildSummary());
+  this.audio.playTone("gameover");
+};
+
+Game.prototype.buildSummary = function () {
+  return {
+    score: this.score,
+    accuracy: this.getAccuracy(),
+    time: this.elapsed,
+    combo: this.bestCombo,
+    flavor: FLAVORS[this.flavorKey].label,
+    rank: this.getRank(),
+  };
+};
+
+Game.prototype.getRank = function () {
+  if (this.score >= 1200) return "Meltdown Legend";
+  if (this.score >= 800) return "Brain Freeze Master";
+  if (this.score >= 450) return "Dessert Warrior";
+  return "Rookie Scoop";
+};
+
+Game.prototype.getAccuracy = function () {
+  if (!this.accuracy.attempts) return 100;
+  return Math.max(0, Math.round((this.accuracy.hits / this.accuracy.attempts) * 100));
+};
+
+Game.prototype.loop = function (timestamp) {
+  if (this.state !== "PLAYING") return;
+  if (!this.lastTimestamp) this.lastTimestamp = timestamp;
+  const delta = Math.min(0.05, (timestamp - this.lastTimestamp) / 1000);
+  this.lastTimestamp = timestamp;
+
+  const timeScale = this.sugarTimer > 0 ? 0.65 : 1;
+  const scaledDelta = delta * timeScale;
+
+  this.elapsed += scaledDelta;
+  this.updateDifficulty();
+  this.updatePowerups(delta);
+  this.updateMelt(scaledDelta);
+  this.challengeManager.update(scaledDelta);
+  this.powerupManager.update(scaledDelta);
+  this.ui.updateHUD(this);
+  this.audio.update(scaledDelta);
+
+  if (this.melt <= 0) {
+    this.end();
+    return;
+  }
+  requestAnimationFrame(this.loop);
+};
+
+Game.prototype.updateDifficulty = function () {
+  const flavor = FLAVORS[this.flavorKey];
+  const ramp = Math.min(1.8, 1 + this.elapsed / 30);
+  this.difficulty = ramp;
+  this.challengeDuration = Math.max(0.9, flavor.challengeWindow / ramp);
+};
+
+Game.prototype.updateMelt = function (delta) {
+  if (this.freezeTimer > 0) return;
+  const flavor = FLAVORS[this.flavorKey];
+  const meltSpeed = flavor.meltRate * this.difficulty;
+  this.melt = Math.max(0, this.melt - meltSpeed * delta);
+  this.ui.updateMelt(this.melt);
+};
+
+Game.prototype.updatePowerups = function (delta) {
+  if (this.freezeTimer > 0) this.freezeTimer = Math.max(0, this.freezeTimer - delta);
+  if (this.sugarTimer > 0) this.sugarTimer = Math.max(0, this.sugarTimer - delta);
+  if (this.goldenTimer > 0) {
+    this.goldenTimer = Math.max(0, this.goldenTimer - delta);
+    if (this.goldenTimer === 0) this.scoreMultiplier = 1;
+  }
+  if (this.freezeTimer > 0) this.ui.setStatus("Freeze!", "good");
+  if (this.sugarTimer > 0) this.ui.setStatus("Sugar Rush!", "good");
+};
+
+Game.prototype.handleSuccess = function (points, reason) {
+  this.accuracy.hits += 1;
+  this.accuracy.attempts += 1;
+  this.combo += 1;
+  this.bestCombo = Math.max(this.bestCombo, this.combo);
+  const flavor = FLAVORS[this.flavorKey];
+  const comboMult = Math.max(1, this.combo);
+  const scoreGain = Math.round(points * comboMult * flavor.scoreMult * this.scoreMultiplier);
+  this.score += scoreGain;
+  this.melt = Math.min(1, this.melt + 0.08);
+  this.ui.spawnSuccess(scoreGain);
+  this.ui.flashStage("success");
+  this.ui.pulseCombo();
+  this.audio.playTone("success");
+  this.powerupManager.maybeSpawn();
+};
+
+Game.prototype.handleFail = function (reason) {
+  if (this.shieldCharges > 0) {
+    this.shieldCharges -= 1;
+    this.ui.spawnPopup("Shielded", "good");
+    this.audio.playTone("shield");
+    return;
+  }
+  this.accuracy.attempts += 1;
+  this.combo = 0;
+  this.melt = Math.max(0, this.melt - 0.12);
+  this.ui.screenShake(true);
+  this.ui.flashStage("fail");
+  this.ui.spawnPopup("Oops!", "bad");
+  this.audio.playTone("fail");
+};
+
+Game.prototype.handlePenalty = function () {
+  this.handleFail("fake");
+  this.score = Math.max(0, this.score - 15);
+};
+
+Game.prototype.activatePowerup = function (type) {
+  if (type === "freeze") this.freezeTimer = 3.5;
+  if (type === "sugar") this.sugarTimer = 4;
+  if (type === "shield") this.shieldCharges += 1;
+  if (type === "gold") {
+    this.scoreMultiplier = 2;
+    this.goldenTimer = 5;
+  }
+  this.ui.flashStage("power");
+  this.ui.screenShake(false);
+  this.ui.spawnPopup(type.toUpperCase(), "good");
+  this.audio.playTone("power");
+};
+
+Game.prototype.unlockCosmetics = function () {
+  const available = COSMETICS.filter((item) => this.bestScore >= item.unlockScore);
+  const last = available[available.length - 1];
+  if (last && last.id !== this.unlockedCosmetic) {
+    this.unlockedCosmetic = last.id;
+    this.ui.spawnPopup(`Unlocked ${last.label}!`, "good");
+  }
+};
+
+Game.prototype.loadStats = function () {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    this.bestScore = data.bestScore || 0;
+    this.bestCombo = data.bestCombo || 0;
+    this.totalGames = data.totalGames || 0;
+    this.flavorKey = data.flavorKey || "vanilla";
+    this.unlockedCosmetic = data.cosmetic || COSMETICS[0].id;
+  } catch (error) {
+    console.warn("Stats load failed", error);
+  }
+};
+
+Game.prototype.saveStats = function () {
+  const data = {
+    bestScore: this.bestScore,
+    bestCombo: this.bestCombo,
+    totalGames: this.totalGames,
+    flavorKey: this.flavorKey,
+    cosmetic: this.unlockedCosmetic,
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  this.ui.updateMenuStats(this.bestCombo, this.totalGames);
+};
+
+function ChallengeManager(game, uiManager) {
+  this.game = game;
+  this.ui = uiManager;
+  this.active = null;
+  this.cooldown = 0;
+}
+
+ChallengeManager.prototype.reset = function () {
+  if (this.active) this.active.destroy();
+  this.active = null;
+  this.cooldown = 0;
+  this.ui.clearChallenge();
+};
+
+ChallengeManager.prototype.update = function (delta) {
+  if (this.game.state !== "PLAYING") return;
+  if (this.cooldown > 0) {
+    this.cooldown = Math.max(0, this.cooldown - delta);
+    return;
+  }
+  if (!this.active) {
+    this.spawnChallenge();
+    return;
+  }
+  this.active.update(delta);
+};
+
+ChallengeManager.prototype.spawnChallenge = function () {
+  const flavor = FLAVORS[this.game.flavorKey];
+  const weightedPool = CHALLENGE_WEIGHTS.flatMap((entry) => {
+    if (this.game.elapsed < entry.unlockAt) return [];
+    return Array.from({ length: entry.weight }, () => entry.type);
+  });
+  const selected = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+
+  if (selected === "click") this.active = new ClickChallenge(this.game, this.ui);
+  if (selected === "key") this.active = new KeyChallenge(this.game, this.ui);
+  if (selected === "drag") this.active = new DragChallenge(this.game, this.ui);
+  if (selected === "rapid") this.active = new RapidChallenge(this.game, this.ui);
+  if (selected === "dodge") this.active = new DodgeChallenge(this.game, this.ui);
+  if (selected === "multi") this.active = new MultiTargetChallenge(this.game, this.ui);
+
+  if (!this.active) this.active = new ClickChallenge(this.game, this.ui);
+  this.active.create();
+  this.ui.pulseChallenge();
+  debugLog("Challenge spawned", this.active.constructor.name);
+
+  if (Math.random() < flavor.fakeChance && this.game.elapsed > 20) {
+    this.ui.flashMessage("Decoys Activated", "bad");
+  }
+};
+
+function BaseChallenge(game, uiManager) {
+  this.game = game;
+  this.ui = uiManager;
+  this.timer = 0;
+  this.duration = game.challengeDuration;
+  this.done = false;
+}
+
+BaseChallenge.prototype.update = function (delta) {
+  if (this.done) return;
+  this.timer += delta;
+  if (this.timer >= this.duration) {
+    this.fail();
+  }
+};
+
+BaseChallenge.prototype.success = function (points, reason) {
+  if (this.done) return;
+  this.done = true;
+  this.destroy();
+  this.game.challengeManager.active = null;
+  this.game.challengeManager.cooldown = this.game.transitionDelay;
+  this.game.handleSuccess(points, reason);
+};
+
+BaseChallenge.prototype.fail = function (reason) {
+  if (this.done) return;
+  this.done = true;
+  this.destroy();
+  this.game.challengeManager.active = null;
+  this.game.challengeManager.cooldown = this.game.transitionDelay;
+  this.game.handleFail(reason);
+};
+
+BaseChallenge.prototype.destroy = function () {
+  this.ui.clearChallenge();
+};
+
+function ClickChallenge(game, uiManager) {
+  BaseChallenge.call(this, game, uiManager);
+  this.target = null;
+}
+
+ClickChallenge.prototype = Object.create(BaseChallenge.prototype);
+
+ClickChallenge.prototype.create = function () {
+  const target = this.ui.spawnTarget("good", "TAP!");
+  this.target = target;
+  target.addEventListener("pointerdown", () => this.success(40, "click"));
+};
+
+function KeyChallenge(game, uiManager) {
+  BaseChallenge.call(this, game, uiManager);
+  this.key = this.randomKey();
+  this.listener = null;
+}
+
+KeyChallenge.prototype = Object.create(BaseChallenge.prototype);
+
+KeyChallenge.prototype.create = function () {
+  const glitch = this.game.flavorKey === "mint" && Math.random() < 0.35;
+  const label = glitch ? `${this.randomKey()}?` : this.key;
+  this.ui.setChallengeContent(`<div class="key-card">PRESS ${label}</div>`);
+
+  this.listener = (event) => {
+    const pressed = event.key.toUpperCase();
+    if (pressed === this.key) {
+      this.success(55, "key");
+    } else {
+      this.fail("key");
+    }
+  };
+
+  window.addEventListener("keydown", this.listener, { once: true });
+};
+
+KeyChallenge.prototype.randomKey = function () {
+  const letters = "ASDFJKLQWERTYUIOPZXCVBNM";
+  return letters[Math.floor(Math.random() * letters.length)];
+};
+
+KeyChallenge.prototype.destroy = function () {
+  if (this.listener) window.removeEventListener("keydown", this.listener);
+  BaseChallenge.prototype.destroy.call(this);
+};
+
+function DragChallenge(game, uiManager) {
+  BaseChallenge.call(this, game, uiManager);
+  this.dragItem = null;
+  this.zone = null;
+  this.pointerId = null;
+  this.offset = { x: 0, y: 0 };
+}
+
+DragChallenge.prototype = Object.create(BaseChallenge.prototype);
+
+DragChallenge.prototype.create = function () {
+  this.ui.setChallengeContent("<div class=\"challenge-hint\">DRAG THE TOPPING</div>");
+  this.dragItem = this.ui.spawnDragItem();
+  this.zone = this.ui.spawnDropZone();
+
+  this.dragItem.addEventListener("pointerdown", (event) => {
+    this.pointerId = event.pointerId;
+    this.dragItem.setPointerCapture(this.pointerId);
+    const rect = this.dragItem.getBoundingClientRect();
+    this.offset.x = event.clientX - rect.left;
+    this.offset.y = event.clientY - rect.top;
+  });
+
+  this.dragItem.addEventListener("pointermove", (event) => {
+    if (this.pointerId !== event.pointerId) return;
+    const areaRect = this.ui.challengeArea.getBoundingClientRect();
+    const x = event.clientX - areaRect.left - this.offset.x;
+    const y = event.clientY - areaRect.top - this.offset.y;
+    this.dragItem.style.left = `${Math.min(Math.max(0, x), areaRect.width - 70)}px`;
+    this.dragItem.style.top = `${Math.min(Math.max(0, y), areaRect.height - 70)}px`;
+  });
+
+  this.dragItem.addEventListener("pointerup", (event) => {
+    if (this.pointerId !== event.pointerId) return;
+    this.dragItem.releasePointerCapture(this.pointerId);
+    this.pointerId = null;
+    const itemRect = this.dragItem.getBoundingClientRect();
+    const zoneRect = this.zone.getBoundingClientRect();
+    const overlap =
+      itemRect.left < zoneRect.right &&
+      itemRect.right > zoneRect.left &&
+      itemRect.top < zoneRect.bottom &&
+      itemRect.bottom > zoneRect.top;
+    if (overlap) {
+      this.success(60, "drag");
+    }
+  });
+
+  this.dragItem.addEventListener("pointercancel", (event) => {
+    if (this.pointerId !== event.pointerId) return;
+    this.dragItem.releasePointerCapture(this.pointerId);
+    this.pointerId = null;
+  });
+};
+
+DragChallenge.prototype.destroy = function () {
+  if (this.dragItem && this.pointerId !== null) {
+    this.dragItem.releasePointerCapture(this.pointerId);
+    this.pointerId = null;
+  }
+  BaseChallenge.prototype.destroy.call(this);
+};
+
+function RapidChallenge(game, uiManager) {
+  BaseChallenge.call(this, game, uiManager);
+  this.count = 0;
+  this.required = Math.round(6 + game.difficulty * 2);
+  this.display = null;
+}
+
+RapidChallenge.prototype = Object.create(BaseChallenge.prototype);
+
+RapidChallenge.prototype.create = function () {
+  this.ui.setChallengeContent("<div class=\"challenge-hint\">RAPID TAP!</div>");
+  const meter = document.createElement("div");
+  meter.className = "rapid-meter";
+  const progress = document.createElement("div");
+  progress.className = "rapid-progress";
+  meter.appendChild(progress);
+  const label = document.createElement("div");
+  label.textContent = this.required;
+  meter.appendChild(label);
+  this.display = { meter, label, progress };
+  this.ui.challengeArea.appendChild(meter);
+
+  meter.addEventListener("pointerdown", () => {
+    this.count += 1;
+    this.display.label.textContent = Math.max(0, this.required - this.count);
+    const ratio = Math.min(1, this.count / this.required);
+    this.display.progress.style.clipPath = `inset(${(1 - ratio) * 100}% 0 0 0)`;
+    if (this.count >= this.required) {
+      this.success(70, "rapid");
+    }
+  });
+};
+
+function DodgeChallenge(game, uiManager) {
+  BaseChallenge.call(this, game, uiManager);
+  this.targets = [];
+}
+
+DodgeChallenge.prototype = Object.create(BaseChallenge.prototype);
+
+DodgeChallenge.prototype.create = function () {
+  this.ui.setChallengeContent("<div class=\"challenge-hint\">HIT THE GOOD ONE</div>");
+  const count = 4 + Math.floor(this.game.difficulty);
+  const goodIndex = Math.floor(Math.random() * count);
+
+  for (let i = 0; i < count; i += 1) {
+    const type = i === goodIndex ? "good" : "fake";
+    const target = this.ui.spawnTarget(type, i === goodIndex ? "GOOD" : "NOPE");
+    target.addEventListener("pointerdown", () => {
+      if (i === goodIndex) {
+        this.success(75, "dodge");
+      } else {
+        this.done = true;
+        this.destroy();
+        this.game.challengeManager.active = null;
+        this.game.challengeManager.cooldown = this.game.transitionDelay;
+        this.game.handlePenalty();
+      }
+    });
+    this.targets.push(target);
+  }
+};
+
+function MultiTargetChallenge(game, uiManager) {
+  BaseChallenge.call(this, game, uiManager);
+  this.targets = [];
+}
+
+MultiTargetChallenge.prototype = Object.create(BaseChallenge.prototype);
+
+MultiTargetChallenge.prototype.create = function () {
+  const colors = ["good", "bad", "fake"]; 
+  const correct = colors[Math.floor(Math.random() * colors.length)];
+  this.ui.setChallengeContent(
+    `<div class="challenge-hint">HIT THE ${correct.toUpperCase()}</div>`
+  );
+
+  colors.forEach((color) => {
+    const target = this.ui.spawnTarget(color, color.toUpperCase());
+    target.addEventListener("pointerdown", () => {
+      if (color === correct) {
+        this.success(65, "multi");
+      } else {
+        this.fail("multi");
+      }
+    });
+    this.targets.push(target);
+  });
+};
+
+function UIManager() {
+  this.challengeArea = document.getElementById("challenge-area");
+  this.powerupLayer = document.getElementById("powerup-layer");
+  this.particleLayer = document.getElementById("particle-layer");
+  this.popupLayer = document.getElementById("popup-layer");
+  this.meltMeter = document.getElementById("hud-melt");
+  this.scoreEl = document.getElementById("hud-score");
+  this.comboEl = document.getElementById("hud-combo");
+  this.accuracyEl = document.getElementById("hud-accuracy");
+  this.timeEl = document.getElementById("hud-time");
+  this.bestEl = document.getElementById("hud-best");
+  this.heatEl = document.getElementById("hud-heat");
+  this.menu = document.getElementById("menu");
+  this.pause = document.getElementById("pause-overlay");
+  this.gameOver = document.getElementById("game-over");
+  this.tutorial = document.getElementById("tutorial");
+  this.countdown = document.getElementById("countdown");
+  this.warning = document.getElementById("warning");
+  this.scoop = document.querySelector(".scoop");
+  this.puddle = document.querySelector(".puddle");
+  this.iceCream = document.getElementById("ice-cream");
+  this.cosmetic = document.getElementById("cosmetic");
+  this.menuBestCombo = document.getElementById("menu-best-combo");
+  this.menuGames = document.getElementById("menu-games");
+  this.finalScore = document.getElementById("final-score");
+  this.finalAccuracy = document.getElementById("final-accuracy");
+  this.finalTime = document.getElementById("final-time");
+  this.finalCombo = document.getElementById("final-combo");
+  this.finalFlavor = document.getElementById("final-flavor");
+  this.finalRank = document.getElementById("final-rank");
+  this.finalBest = document.getElementById("final-best");
+  this.finalBadge = document.getElementById("final-badge");
+  this.stage = document.getElementById("stage");
+  this.comboPulseTimeout = null;
+  this.isCritical = false;
+  this.flavorCards = Array.from(document.querySelectorAll(".flavor-card"));
+}
+
+UIManager.prototype.init = function (game) {
+  const bind = (id, handler) => {
+    const el = document.getElementById(id);
+    if (!el) {
+      debugLog(`Missing element: ${id}`);
+      return;
+    }
+    el.addEventListener("click", handler);
+  };
+
+  bind("start-btn", () => game.start());
+  bind("restart-btn", () => game.start());
+  bind("menu-btn", () => game.showMenu());
+  bind("tutorial-btn", () => this.showTutorial(true));
+  bind("tutorial-close", () => this.showTutorial(false));
+  bind("help-toggle", () => this.showTutorial(true));
+  bind("resume-btn", () => game.resume());
+  bind("pause-btn", () => game.pause());
+
+  bind("audio-toggle", () => {
+    audio.toggle();
+    this.updateToggle("audio-toggle", audio.enabled);
+  });
+
+  bind("motion-toggle", () => {
+    document.body.classList.toggle("reduced-motion");
+    const enabled = !document.body.classList.contains("reduced-motion");
+    this.updateToggle("motion-toggle", enabled, "Motion");
+  });
+
+  bind("colorblind-toggle", () => {
+    document.body.classList.toggle("colorblind");
+    const enabled = document.body.classList.contains("colorblind");
+    this.updateToggle("colorblind-toggle", enabled, "Colorblind");
+  });
+
+  this.flavorCards.forEach((card) => {
+    card.addEventListener("click", () => game.applyFlavor(card.dataset.flavor));
+  });
+
+  this.iceCream.addEventListener("animationend", () => {
+    this.iceCream.classList.remove("shake-soft", "shake-hard");
+  });
+
+  game.showMenu = () => {
+    game.state = "MENU";
+    this.showMenu(true);
+    this.showGameOver(false);
+    document.getElementById("pause-btn").setAttribute("aria-pressed", "false");
+  };
+};
+
+UIManager.prototype.updateToggle = function (id, enabled, label) {
+  const toggle = document.getElementById(id);
+  const text = label || toggle.textContent.split(":")[0];
+  toggle.textContent = `${text}: ${enabled ? "On" : "Off"}`;
+  toggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+};
+
+UIManager.prototype.setFlavorLabel = function (label) {
+  this.finalFlavor.textContent = label;
+};
+
+UIManager.prototype.updateMenuSelection = function (flavorKey) {
+  this.flavorCards.forEach((card) => {
+    const selected = card.dataset.flavor === flavorKey;
+    card.setAttribute("aria-checked", selected ? "true" : "false");
+  });
+};
+
+UIManager.prototype.updateMenuStats = function (combo, games) {
+  this.menuBestCombo.textContent = combo;
+  this.menuGames.textContent = games;
+};
+
+UIManager.prototype.updateHUD = function (game) {
+  this.scoreEl.textContent = game.score;
+  this.comboEl.textContent = `x${Math.max(1, game.combo)}`;
+  this.accuracyEl.textContent = `${game.getAccuracy()}%`;
+  this.timeEl.textContent = `${game.elapsed.toFixed(1)}s`;
+  this.bestEl.textContent = game.bestScore;
+  this.heatEl.textContent = `${Math.round((1 - game.melt) * 100)}%`;
+};
+
+UIManager.prototype.updateMelt = function (value) {
+  this.meltMeter.style.width = `${Math.max(0, value) * 100}%`;
+  const scale = 0.7 + value * 0.3;
+  document.documentElement.style.setProperty("--scoop-scale", scale.toFixed(2));
+  document.documentElement.style.setProperty("--drip-a", (1 - value).toFixed(2));
+  document.documentElement.style.setProperty("--drip-b", (1 - value * 0.7).toFixed(2));
+  document.documentElement.style.setProperty("--drip-c", (1 - value * 0.5).toFixed(2));
+  document.documentElement.style.setProperty("--puddle", (1 - value + 0.2).toFixed(2));
+  document.documentElement.style.setProperty("--heat", (1 - value).toFixed(2));
+  document.documentElement.style.setProperty("--sun-x", `${20 + (1 - value) * 60}%`);
+  document.documentElement.style.setProperty("--sun-y", `${10 + (1 - value) * 20}%`);
+
+  if (value < 0.25) {
+    this.warning.classList.remove("hidden");
+    this.iceCream.classList.add("critical");
+    if (!this.isCritical) {
+      this.isCritical = true;
+      this.screenShake(false);
+    }
+  } else {
+    this.warning.classList.add("hidden");
+    this.iceCream.classList.remove("critical");
+    this.isCritical = false;
+  }
+};
+
+UIManager.prototype.resetVisuals = function () {
+  this.updateMelt(1);
+  this.clearChallenge();
+  this.powerupLayer.innerHTML = "";
+  this.popupLayer.innerHTML = "";
+  this.particleLayer.innerHTML = "";
+  this.spawnCosmetic();
+};
+
+UIManager.prototype.spawnCosmetic = function () {
+  const id = game.unlockedCosmetic;
+  this.cosmetic.innerHTML = "";
+  if (id === "sprinkles") {
+    this.cosmetic.innerHTML = "<div class='sprinkles'></div>";
+  }
+  if (id === "star") {
+    this.cosmetic.innerHTML = "<div class='star'>★</div>";
+  }
+  if (id === "crown") {
+    this.cosmetic.innerHTML = "<div class='crown'>♕</div>";
+  }
+};
+
+UIManager.prototype.setChallengeContent = function (html) {
+  this.clearChallenge();
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = html;
+  this.challengeArea.appendChild(wrapper);
+};
+
+UIManager.prototype.clearChallenge = function () {
+  this.challengeArea.innerHTML = "";
+};
+
+UIManager.prototype.spawnTarget = function (type, label) {
+  const target = document.createElement("div");
+  target.className = `target ${type}`;
+  target.textContent = label;
+  target.addEventListener("pointerdown", (event) => event.preventDefault());
+  target.style.left = `${Math.random() * 70 + 10}%`;
+  target.style.top = `${Math.random() * 60 + 20}%`;
+  this.challengeArea.appendChild(target);
+  return target;
+};
+
+UIManager.prototype.spawnDragItem = function () {
+  const item = document.createElement("div");
+  item.className = "drag-item";
+  item.textContent = "TOP";
+  item.addEventListener("pointerdown", (event) => event.preventDefault());
+  item.style.left = "40px";
+  item.style.top = "40px";
+  this.challengeArea.appendChild(item);
+  return item;
+};
+
+UIManager.prototype.spawnDropZone = function () {
+  const zone = document.createElement("div");
+  zone.className = "drop-zone";
+  zone.textContent = "ZONE";
+  zone.addEventListener("pointerdown", (event) => event.preventDefault());
+  this.challengeArea.appendChild(zone);
+  return zone;
+};
+
+UIManager.prototype.spawnSuccess = function (scoreGain) {
+  this.spawnPopup(`+${scoreGain}`, "good");
+  this.spawnParticles(10);
+};
+
+UIManager.prototype.pulseChallenge = function () {
+  if (document.body.classList.contains("reduced-motion")) return;
+  this.challengeArea.classList.remove("challenge-enter");
+  void this.challengeArea.offsetWidth;
+  this.challengeArea.classList.add("challenge-enter");
+};
+
+UIManager.prototype.pulseCombo = function () {
+  if (document.body.classList.contains("reduced-motion")) return;
+  clearTimeout(this.comboPulseTimeout);
+  this.comboEl.classList.remove("combo-pulse");
+  void this.comboEl.offsetWidth;
+  this.comboEl.classList.add("combo-pulse");
+  this.comboPulseTimeout = setTimeout(() => {
+    this.comboEl.classList.remove("combo-pulse");
+  }, 360);
+};
+
+UIManager.prototype.flashStage = function (type) {
+  if (!this.stage || document.body.classList.contains("reduced-motion")) return;
+  const className = `flash-${type}`;
+  this.stage.classList.remove("flash-success", "flash-fail", "flash-power");
+  void this.stage.offsetWidth;
+  this.stage.classList.add(className);
+  setTimeout(() => {
+    this.stage.classList.remove(className);
+  }, 260);
+};
+
+UIManager.prototype.spawnPopup = function (text, type) {
+  const popup = document.createElement("div");
+  popup.className = `popup ${type}`;
+  popup.textContent = text;
+  popup.style.left = `${50 + (Math.random() * 30 - 15)}%`;
+  popup.style.top = `${50 + (Math.random() * 20 - 10)}%`;
+  this.popupLayer.appendChild(popup);
+  popup.addEventListener("animationend", () => popup.remove());
+};
+
+UIManager.prototype.spawnParticles = function (count) {
+  for (let i = 0; i < count; i += 1) {
+    const particle = document.createElement("div");
+    particle.className = "particle";
+    particle.style.left = `${50 + (Math.random() * 40 - 20)}%`;
+    particle.style.top = `${60 + (Math.random() * 20 - 10)}%`;
+    particle.style.background = `hsl(${Math.random() * 360}, 80%, 60%)`;
+    this.particleLayer.appendChild(particle);
+    particle.addEventListener("animationend", () => particle.remove());
+  }
+};
+
+UIManager.prototype.screenShake = function (hard) {
+  if (document.body.classList.contains("reduced-motion")) return;
+  this.iceCream.classList.remove("shake-soft", "shake-hard");
+  void this.iceCream.offsetWidth;
+  this.iceCream.classList.add(hard ? "shake-hard" : "shake-soft");
+};
+
+UIManager.prototype.flashMessage = function (text, type) {
+  this.spawnPopup(text, type);
+};
+
+UIManager.prototype.setStatus = function (text, type) {
+  if (Math.random() < 0.02) this.spawnPopup(text, type);
+};
+
+UIManager.prototype.showMenu = function (show) {
+  this.menu.classList.toggle("hidden", !show);
+};
+
+UIManager.prototype.showPause = function (show) {
+  this.pause.classList.toggle("hidden", !show);
+};
+
+UIManager.prototype.showTutorial = function (show) {
+  this.tutorial.classList.toggle("hidden", !show);
+};
+
+UIManager.prototype.showGameOver = function (show, summary) {
+  this.gameOver.classList.toggle("hidden", !show);
+  if (show && summary) {
+    this.animateCount(this.finalScore, summary.score, 700);
+    this.finalAccuracy.textContent = `${summary.accuracy}%`;
+    this.finalTime.textContent = `${summary.time.toFixed(1)}s`;
+    this.finalCombo.textContent = summary.combo;
+    this.finalFlavor.textContent = summary.flavor;
+    this.finalRank.textContent = summary.rank;
+    if (this.finalBest) this.finalBest.textContent = game.bestScore;
+    if (this.finalBadge) this.finalBadge.textContent = summary.flavor;
+  }
+};
+
+UIManager.prototype.animateCount = function (el, target, duration) {
+  const start = performance.now();
+  const from = 0;
+  const animate = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const value = Math.round(from + (target - from) * progress);
+    el.textContent = value;
+    if (progress < 1) requestAnimationFrame(animate);
+  };
+  requestAnimationFrame(animate);
+};
+
+UIManager.prototype.runCountdown = function (callback) {
+  const start = performance.now();
+  this.countdown.classList.remove("hidden");
+
+  const animate = (now) => {
+    const elapsed = (now - start) / 1000;
+    const remaining = 3 - Math.floor(elapsed);
+    this.countdown.textContent = remaining <= 0 ? "GO" : remaining;
+    if (elapsed >= 3.6) {
+      this.countdown.classList.add("hidden");
+      callback();
+      return;
+    }
+    requestAnimationFrame(animate);
+  };
+
+  requestAnimationFrame(animate);
+};
+
+function PowerupManager(game, uiManager) {
+  this.game = game;
+  this.ui = uiManager;
+  this.activeTokens = [];
+  this.cooldown = 0;
+}
+
+PowerupManager.prototype.reset = function () {
+  this.activeTokens.forEach((token) => token.remove());
+  this.activeTokens = [];
+  this.cooldown = 0;
+};
+
+PowerupManager.prototype.update = function (delta) {
+  if (this.cooldown > 0) this.cooldown = Math.max(0, this.cooldown - delta);
+  this.activeTokens = this.activeTokens.filter((token) => {
+    token.life -= delta;
+    if (token.life <= 0) {
+      token.remove();
+      return false;
+    }
+    return token.isConnected;
+  });
+};
+
+PowerupManager.prototype.maybeSpawn = function () {
+  if (this.cooldown > 0) return;
+  if (Math.random() > 0.3) return;
+  if (this.game.state !== "PLAYING") return;
+  const type = ["freeze", "sugar", "shield", "gold"][Math.floor(Math.random() * 4)];
+  const token = document.createElement("div");
+  token.className = "powerup";
+  token.textContent = this.getLabel(type);
+  token.style.left = `${20 + Math.random() * 60}%`;
+  token.style.top = `${60 + Math.random() * 20}%`;
+  token.life = 6;
+  token.addEventListener("pointerdown", () => {
+    this.game.activatePowerup(type);
+    token.remove();
+  });
+  this.ui.powerupLayer.appendChild(token);
+  this.activeTokens.push(token);
+  this.cooldown = 4;
+};
+
+PowerupManager.prototype.getLabel = function (type) {
+  if (type === "freeze") return "Freeze";
+  if (type === "sugar") return "Sugar Rush";
+  if (type === "shield") return "Cherry Shield";
+  return "Golden Scoop";
+};
+
+function AudioManager() {
+  this.enabled = true;
+  this.context = null;
+  this.nextNoteTime = 0;
+  this.lastToneTime = 0;
+}
+
+AudioManager.prototype.resume = function () {
+  if (!this.enabled) return;
+  if (!this.context) this.context = new (window.AudioContext || window.webkitAudioContext)();
+  if (this.context.state === "suspended") this.context.resume();
+};
+
+AudioManager.prototype.toggle = function () {
+  this.enabled = !this.enabled;
+  if (!this.enabled && this.context) this.context.suspend();
+  if (this.enabled) this.resume();
+};
+
+AudioManager.prototype.update = function (delta) {
+  if (!this.enabled || !this.context) return;
+  const currentTime = this.context.currentTime;
+  if (this.nextNoteTime < currentTime + 0.1) {
+    this.scheduleNote(this.nextNoteTime || currentTime);
+    this.nextNoteTime = (this.nextNoteTime || currentTime) + 0.7;
+  }
+};
+
+AudioManager.prototype.scheduleNote = function (time) {
+  const osc = this.context.createOscillator();
+  const gain = this.context.createGain();
+  osc.type = "triangle";
+  const notes = [220, 247, 277, 330, 392];
+  osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.exponentialRampToValueAtTime(0.08, time + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.3);
+  osc.connect(gain).connect(this.context.destination);
+  osc.start(time);
+  osc.stop(time + 0.4);
+};
+
+AudioManager.prototype.playTone = function (type) {
+  if (!this.enabled) return;
+  if (!this.context) this.resume();
+  if (!this.context) return;
+  const now = this.context.currentTime;
+  if (now - this.lastToneTime < 0.05) return;
+  this.lastToneTime = now;
+  const osc = this.context.createOscillator();
+  const gain = this.context.createGain();
+  osc.type = "square";
+  const map = {
+    success: 660,
+    fail: 190,
+    power: 520,
+    shield: 400,
+    gameover: 140,
+  };
+  osc.frequency.value = map[type] || 440;
+  gain.gain.setValueAtTime(0.001, this.context.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.08, this.context.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + 0.16);
+  osc.connect(gain).connect(this.context.destination);
+  osc.start();
+  osc.stop(this.context.currentTime + 0.2);
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  ui = new UIManager();
+  audio = new AudioManager();
+  game = new Game(ui, audio);
+  debugLog("Initialized");
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (game.state === "PLAYING") game.pause();
+      else if (game.state === "PAUSED") game.resume();
+    }
+  });
+});
+    </script>
+  </body>
+</html>
